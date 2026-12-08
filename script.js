@@ -219,7 +219,7 @@ const translations = {
 
       // FORMATION
       "formation.paris.title": "Université Paris Cité, France",
-      "formation.paris.desc": "<strong>Master MLSD (M1 + M2)</strong>, Machine Learning pour la Science des Données. Alternance sur 24 mois : 3 jours à l’université et 2 en entreprise, puis temps plein en entreprise dès avril. Ce semestre : cloud (AWS), Docker et Kubernetes, Big Data avec Spark, apprentissage supervisé, séries temporelles.",
+      "formation.paris.desc": "<strong>Master MLSD (M1 + M2)</strong>, Machine Learning pour la Science des Données. Je recherche une alternance de 24 mois (3 jours à l’université et 2 en entreprise, puis temps plein dès avril) ou un stage de 4 à 6 mois dès le 15 avril 2027. Ce semestre : cloud (AWS), Docker et Kubernetes, Big Data avec Spark, apprentissage supervisé, séries temporelles.",
       "formation.ensia.title": "ENSIA, Algérie",
       "formation.ensia.desc": "<strong>Classe préparatoire intégrée en IA</strong>, cursus entièrement en anglais. Recrutement national sélectif (seuil d’admission 2022 : 18,29/20). 1ʳᵉ et 2ᵉ années validées (120 ECTS, Mention Très Bien).",
       "formation.avignon.title": "Université d’Avignon (CERI), France",
@@ -340,7 +340,7 @@ const translations = {
 
       // FORMATION
       "formation.paris.title": "Université Paris Cité, France",
-      "formation.paris.desc": "<strong>Master MLSD (M1 + M2)</strong>, Machine Learning for Data Science. 24-month work-study contract: 3 days at university and 2 at the company, then full time at the company from April. This semester: cloud (AWS), Docker and Kubernetes, Big Data with Spark, supervised learning, time series.",
+      "formation.paris.desc": "<strong>Master MLSD (M1 + M2)</strong>, Machine Learning for Data Science. I am looking for a 24-month work-study contract (3 days at university and 2 at the company, then full time from April) or a 4 to 6 month internship from 15 April 2027. This semester: cloud (AWS), Docker and Kubernetes, Big Data with Spark, supervised learning, time series.",
       "formation.ensia.title": "ENSIA, Algeria",
       "formation.ensia.desc": "<strong>Integrated AI preparatory programme</strong>, taught entirely in English. Selective national admission (2022 cut-off: 18.29/20). 1st & 2nd years completed (120 ECTS, High Honors).",
       "formation.avignon.title": "Avignon University (CERI), France",
@@ -459,7 +459,7 @@ const translations = {
 
       // FORMATION
       "formation.paris.title": "جامعة باريس سيتي، فرنسا",
-      "formation.paris.desc": "<strong>ماجستير MLSD (M1 + M2)</strong>، تعلّم الآلة لعلوم البيانات. تناوب على مدى 24 شهرًا: 3 أيام في الجامعة و2 في الشركة، ثم دوام كامل في الشركة ابتداءً من أبريل. هذا الفصل: الحوسبة السحابية (AWS)، وDocker وKubernetes، والبيانات الضخمة مع Spark، والتعلّم الموجَّه، والسلاسل الزمنية.",
+      "formation.paris.desc": "<strong>ماجستير MLSD (M1 + M2)</strong>، تعلّم الآلة لعلوم البيانات. أبحث عن عقد تناوب لمدة 24 شهرًا (3 أيام في الجامعة و2 في الشركة، ثم دوام كامل ابتداءً من أبريل) أو عن تدريب من 4 إلى 6 أشهر ابتداءً من 15 أبريل 2027. هذا الفصل: الحوسبة السحابية (AWS)، وDocker وKubernetes، والبيانات الضخمة مع Spark، والتعلّم الموجَّه، والسلاسل الزمنية.",
       "formation.ensia.title": "ENSIA، الجزائر",
       "formation.ensia.desc": "<strong>طور تحضيري مدمج في الذكاء الاصطناعي</strong>، دراسة كاملة بالإنجليزية. قبول وطني انتقائي (عتبة القبول 2022: 18.29 من 20). أُنجزت السنتان الأولى والثانية (120 ECTS، تقدير مشرّف جدًا).",
       "formation.avignon.title": "جامعة أفينيون (CERI)، فرنسا",
