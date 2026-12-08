@@ -90,16 +90,28 @@ document.addEventListener("DOMContentLoaded", () => {
     const closeChat = () => chatBox.classList.add("hidden");
     
     const buildContext = () => {
-      const safeText = (sel) => document.querySelector(sel)?.innerText?.trim() || "";
+      // The dataset sample table holds 14 full articles: left in, it used to push
+      // #formation past the 12,000-char cap, so the bot never saw her education.
+      const safeText = (sel, skip) => {
+        const el = document.querySelector(sel);
+        let text = el?.innerText?.trim() || "";
+        if (el && skip) el.querySelectorAll(skip).forEach((s) => { text = text.replace(s.innerText.trim(), ""); });
+        return text.trim();
+      };
       const parts = [
         safeText("#profil"),
-        safeText("#projects"),
         safeText("#experience"),
-        safeText("#competences"),
-        safeText("#publications"),
         safeText("#formation"),
+        // Skills and languages BEFORE projects (2026-12-07): the project cards are the biggest
+        // section (~8,800 chars) and pushed both past the cap. Only the oldest cards, at the
+        // end of #projects, get trimmed now.
+        safeText("#competences"),
+        safeText("#langues"),
+        safeText("#projects"),
+        safeText("#publications", ".table-wrapper"),
       ].filter(Boolean);
-      return parts.join("\n\n").slice(0, 12000);
+      // Matches the worker's MAX_CONTEXT_CHARS, which trims anything longer anyway.
+      return parts.join("\n\n").slice(0, 14000);
     };
 
     chatToggle.addEventListener("click", (e) => {
@@ -173,10 +185,10 @@ const translations = {
       "header.title": "Zineb MEFTAH",
       "header.subtitle": "Je conçois des systèmes IA autonomes, déployés en production.",
       "header.tagline": "Double compétence : ingénierie logicielle + IA · MLOps · Deep Learning",
-      "hero.chip0": "Double profil : Ingénierie + IA", "hero.chip1": "Major de promotion · 1ʳᵉ/126", "hero.chip2": "IA en production @ GE HealthCare", "hero.chip3": "Anglais C2 · LanguageCert",
+      "hero.chip0": "Double profil : Ingénierie + IA", "hero.chip1": "Major de promotion · 1ʳᵉ/126", "hero.chip2": "Agent RAG @ GE HealthCare", "hero.chip3": "Anglais C2 · LanguageCert",
       "hero.ctaCV": "⬇ Télécharger mon CV", "hero.ctaLetter": "⬇ Lettre de motivation", "hero.ctaProjects": "Voir mes projets", "hero.ctaContact": "Me contacter",
-      "stat.rank": "Major de promotion L2 & L3", "stat.avg": "Moyenne générale · licence", "stat.english": "Anglais · LanguageCert (Ofqual)", "stat.prod": "Systèmes IA @ GE HealthCare",
-      "badge.production": "Production",
+      "stat.rank": "Major de promotion L2 & L3", "stat.avg": "Moyenne générale · licence", "stat.english": "Anglais · LanguageCert (Ofqual)", "stat.prod": "Agent validé · GE HealthCare",
+      "badge.production": "Production", "badge.validated": "Validé",
       "projects.kind.university": "Projet universitaire", "projects.kind.personal": "Projet personnel",
       
       // Nav
@@ -191,7 +203,7 @@ const translations = {
       // Section Headers
       "formation.heading": "Formation & Certifications",
       "publications.heading": "Publications",
-      "projects.heading": "Projets et Expériences",
+      "projects.heading": "Projets",
       "langues.heading": "Langues",
       "competences.heading": "Compétences",
       "experience.heading": "Expérience & Leadership",
@@ -200,27 +212,27 @@ const translations = {
       // Profile
       "profile.heading": "À Propos de Moi",
       "profile.greeting": "Bonjour, je suis Zineb MEFTAH.",
-      "profile.text1": "Major de promotion en L2 et L3 à l’Université d’Avignon (1ʳᵉ sur 126, moyenne générale 15,18/20), issue du cycle préparatoire d’élite de l’ENSIA à Alger. Ingénieure IA et MLOps, je conçois des agents RAG, des pipelines LLM et des systèmes autonomes, et je les emmène jusqu’à la production.",
-      "profile.text2": "Chez GE HealthCare, j’ai livré un agent RAG qui répond en quelques secondes à des questions qui demandaient des heures de recherche documentaire. Je l’avais codé de bout en bout ; quand le coût en tokens est devenu le facteur limitant, je l’ai ré-architecturé en système multi-agents. C’est ce passage du prototype qui marche au système qui tient que je veux continuer à faire. Actuellement en Master 1 MLSD à l’Université Paris Cité, disponible en CDI, CDD ou alternance.",
+      "profile.text1": "Major de promotion en L2 et L3 à l’Université d’Avignon (1ʳᵉ sur 126, moyenne générale 15,18/20), après la classe préparatoire de l’ENSIA à Alger, suivie entièrement en anglais. Ingénieure IA et MLOps, je conçois des agents RAG, des pipelines LLM et des systèmes autonomes, et je les emmène jusqu’à la production.",
+      "profile.text2": "Chez GE HealthCare, j’ai conçu un agent RAG qui répond en quelques secondes à des questions qui demandaient des heures de recherche documentaire. Je l’avais codé de bout en bout ; quand le coût en tokens est devenu le facteur limitant, je l’ai ré-architecturé en système multi-agents, et l’équipe l’a validé et approuvé pour la mise en production. C’est ce passage du prototype qui marche au système qui tient que je veux continuer à faire. Actuellement en Master 1 MLSD à l’Université Paris Cité, disponible en CDI, CDD ou alternance.",
       "profile.refs": "Références académiques et professionnelles disponibles sur demande.",
       "profile.highlight": "Ce qui me distingue : une vraie rigueur d’ingénieure — code, backend, systèmes complexes — mise au service de l’IA, pour livrer des solutions qui tiennent une fois déployées.",
 
       // FORMATION
       "formation.paris.title": "Université Paris Cité, France",
-      "formation.paris.desc": "<strong>Master 1 MLSD</strong> — Machine Learning pour la Science des Données, réalisable en alternance. L’une des formations en IA les plus reconnues.",
+      "formation.paris.desc": "<strong>Master MLSD (M1 + M2)</strong>, Machine Learning pour la Science des Données. Alternance sur 24 mois : 3 jours à l’université et 2 en entreprise, puis temps plein en entreprise dès avril. Ce semestre : cloud (AWS), Docker et Kubernetes, Big Data avec Spark, apprentissage supervisé, séries temporelles.",
       "formation.ensia.title": "ENSIA, Algérie",
-      "formation.ensia.desc": "<strong>Cycle préparatoire d’élite en IA</strong> — école nationale ultra-sélective, cursus entièrement en anglais. 1ʳᵉ et 2ᵉ années validées (120 ECTS, Mention Très Bien).",
+      "formation.ensia.desc": "<strong>Classe préparatoire intégrée en IA</strong>, cursus entièrement en anglais. Recrutement national sélectif (seuil d’admission 2022 : 18,29/20). 1ʳᵉ et 2ᵉ années validées (120 ECTS, Mention Très Bien).",
       "formation.avignon.title": "Université d’Avignon (CERI), France",
       "formation.avignon.desc": "<strong>Licence Informatique — Parcours IA :</strong> Major de promotion L2 & L3 (1ʳᵉ sur 126), moyenne générale 15,18/20.",
-      "projects.stationf.title": "Agent d’Outreach IA · Production", "projects.stationf.short": "Système d’IA autonome déployé en production.", "projects.stationf.desc": "Pipeline d’IA entièrement autonome en production : qualification des offres par LLM, génération d’emails personnalisés, envoi SMTP, suivi IMAP et classification des réponses. Sept skills LLM orchestrées sur cron. Stack : Python, Claude API, Playwright, Google Cloud VM.",
-      "projects.gerag.title": "Agent RAG · GE HealthCare", "projects.gerag.short": "Recherche documentaire en langage naturel.", "projects.gerag.desc": "Agent RAG en production chez GE HealthCare : interrogation de documentations techniques complexes en langage naturel, avec réponses sourcées, réduisant des recherches de plusieurs heures à quelques secondes. Codé de bout en bout, puis ré-architecturé en système multi-agents sur Copilot Studio.",
+      "projects.stationf.title": "Agent d’Outreach IA · Production", "projects.stationf.short": "Système d’IA autonome déployé en production.", "projects.stationf.desc": "Pipeline d’IA entièrement autonome en production : qualification des offres par LLM, génération d’emails personnalisés, envoi SMTP, suivi IMAP et classification des réponses. Treize skills Claude Code orchestrées sur cron. Stack : Python, Claude API, Playwright, Google Cloud VM.",
+      "projects.gerag.title": "Agent RAG · GE HealthCare", "projects.gerag.short": "Recherche documentaire en langage naturel.", "projects.gerag.desc": "Agent RAG conçu pendant mon stage chez GE HealthCare, validé par l’équipe et approuvé pour la mise en production : interrogation de documentations techniques complexes en langage naturel, avec réponses sourcées, réduisant des recherches de plusieurs heures à quelques secondes. Codé de bout en bout, puis ré-architecturé en système multi-agents sur Copilot Studio.",
       "projects.content.title": "Moteur de Contenu Autonome · Multi-Plateformes", "projects.content.short": "Création & publication de contenu 100% automatisées.", "projects.content.desc": "Système autonome en boucle fermée qui crée et publie sur YouTube, TikTok, Instagram et Facebook. Deux volets : musique et influence, avec lien d’affiliation. Les workflows collectent vues et likes, puis republient le meilleur titre chaque semaine. Pilotage par simple email. Stack : n8n, AWS EC2.",
-      "experience.ge.title": "GE HealthCare — Stagiaire IA & MLOps", "experience.ge.detail": "Stage Ingénierie IA & MLOps — Paris (2026). Agent RAG en production : pipeline d’abord codé de bout en bout (skills modulaires), puis ré-architecturé en système multi-agents sur Microsoft Copilot Studio (workflows et sous-agents) une fois le coût en tokens du pipeline linéaire devenu le facteur limitant — prétraitement maison conservé en amont, qualité et temps de traitement améliorés.",
-      "formation.bac.title": "Baccalauréat Scientifique",
+      "experience.ge.title": "Stagiaire Ingénieure IA & MLOps", "experience.ge.meta": "GE HealthCare · Buc (78) · Mai – Juillet 2026", "experience.ge.team": "Équipe Software Engineering des systèmes de cardiologie interventionnelle", "experience.ge.lead": "J’ai conçu un agent RAG pour interroger en langage naturel une documentation technique complexe et réglementée. Chaque réponse remonte à la section exacte du document source : des recherches de plusieurs heures ramenées à quelques secondes.", "experience.ge.point1": "Pipeline codé de bout en bout en skills modulaires : prétraitement adapté au domaine, recherche par paliers (BM25, reranker, LLM), décomposition des requêtes.", "experience.ge.point2": "Ré-architecturé en système multi-agents sur Microsoft Copilot Studio quand le coût en tokens est devenu le facteur limitant. Mon prétraitement est resté en amont, et la qualité comme le temps de traitement se sont améliorés.", "experience.ge.outcome": "Validé par l’équipe et approuvé pour la mise en production.",
+      "formation.bac.title": "Baccalauréat Sciences Expérimentales",
       "formation.bac.desc": "<strong>Mention :</strong> Très bien — Moyenne 17,82/20",
       "formation.bac.cert": "Voir attestation BAC",
       "formation.bac.transcript": "Voir relevés de notes",
-      "dates.paris": "Depuis septembre 2026 · en cours",
+      "dates.paris": "2026 – 2028 · en cours",
       "formation.paris.cert": "Certificat de scolarité 2026/2027", "formation.avignon.cert": "Certificat d’obtention du diplôme", "experience.ge.cert": "Attestation de stage",
       "dates.ensia": "2022 - Juin 2024",
       "dates.avignon": "Septembre 2024 — Juin 2026 · obtenue",
@@ -245,7 +257,7 @@ const translations = {
       "competences.writing": "Rédaction Scientifique", "competences.writingDesc": "Publication d’articles techniques (Hugging Face), documentation structurée.",
       "competences.teamwork": "Leadership & Teamwork", "competences.teamworkDesc": "Expérience GDSC, mentorat, gestion de projets agiles.",
       "competences.problemSolving": "Résolution de problèmes", "competences.problemSolvingDesc": "Approche algorithmique, optimisation de performance.",
-      "competences.continuousLearning": "Apprentissage continu", "competences.continuousLearningDesc": "Veille technologique active (Papers with Code, arXiv).",
+      "competences.continuousLearning": "Apprentissage continu", "competences.continuousLearningDesc": "Veille technologique active (arXiv, Hugging Face Papers).",
       "competences.project1": "Génération de données synthétiques", "competences.project2": "Clustering & Segmentation (K-Means)", "competences.project3": "Algorithmes de Graphes (A*, Dijkstra)", "competences.project4": "Fine-tuning",
 
       // LANGUAGES
@@ -274,6 +286,7 @@ const translations = {
 
       // PROJECTS (UPDATED SECTION)
       "projects.hover": "Survolez ou cliquez pour voir les détails", "projects.link.modelRepo": "Dépôt du modèle", "projects.link.demoSpace": "Espace de démo", "projects.link.viewCode": "Voir le code", "projects.link.githubRepo": "Dépôt GitHub", "projects.link.liveDemo": "Démo en ligne",
+      "projects.specdec.title": "Speculative Decoding Lab · en cours", "projects.specdec.short": "Accélérer l’inférence d’un LLM, de l’algorithme à la mesure.", "projects.specdec.desc": "Décodage spéculatif implémenté à la main : un petit modèle (Qwen3-0.6B) propose des tokens, le modèle cible (Qwen3-1.7B) les vérifie en une seule passe, avec un KV cache élagué à chaque rejet. La sortie est identique token par token à la génération de référence, vérifiée par 37 tests, et mesurée par un benchmark reproductible. Sur mon Mac il reste plus lent que la génération seule, et comprendre pourquoi fait partie du travail. Prochaine étape : entraîner des têtes Medusa. Stack : Python, PyTorch, Transformers.", "projects.tokenwise.title": "TokenWise · Passerelle LLM distribuée", "projects.tokenwise.short": "Cache sémantique devant un LLM, sur Kubernetes.", "projects.tokenwise.desc": "Projet en binôme du M1 (programmation distribuée), en cours. Une passerelle placée devant un LLM reconnaît une question déjà posée autrement et renvoie la réponse validée sans appeler le modèle. Ma part : la passerelle (clés API par équipe, quotas et facturation au token), le cache sémantique (embeddings, recherche des plus proches voisins avec pgvector) et le déploiement sur Kubernetes. Stack : Python, FastAPI, PostgreSQL, pgvector, Docker, Kubernetes, llama.cpp.",
       "projects.p9.title": "LeRobot PushT Trainer", "projects.p9.short": "Entraînement de politiques robotiques.", "projects.p9.desc": "Pipeline MLOps complet pour l’entraînement de politiques de manipulation robotique (PushT) à partir de modèles de Diffusion. Intégration avec Hugging Face, accélération CUDA et visualisation via Gradio. Le dépôt du modèle et l’espace de démonstration sont publics.",
       "projects.cancer.title": "Détection du Cancer du Poumon", "projects.cancer.short": "Diagnostic médical par Deep Learning.", "projects.cancer.desc": "Classification de quatre types de carcinomes pulmonaires à partir d’imagerie CT. Un réseau de neurones convolutif et un perceptron multicouche sont implémentés puis comparés, afin d’étudier comment chacun traite les caractéristiques des images médicales. Stack : Python, PyTorch, Torchvision, scikit-learn.",
       "projects.p10.title": "Robot Vision Simulator", "projects.p10.short": "Simulateur interactif de vision.", "projects.p10.desc": "Simulateur web de robotique combinant trois briques : détection d’objets en temps réel avec COCO-SSD, planification de trajectoire par l’algorithme A*, et traitement de commandes en langage naturel. Les objets s’ajoutent depuis une palette ou une image importée. Démo en ligne disponible.",
@@ -304,10 +317,10 @@ const translations = {
       "header.title": "Zineb MEFTAH",
       "header.subtitle": "I build autonomous AI systems that run in production.",
       "header.tagline": "Software engineering + AI · MLOps · Deep Learning",
-      "hero.chip0": "Dual profile: Engineering + AI", "hero.chip1": "Top of class · 1st/126", "hero.chip2": "Production AI @ GE HealthCare", "hero.chip3": "English C2 · LanguageCert",
+      "hero.chip0": "Dual profile: Engineering + AI", "hero.chip1": "Top of class · 1st/126", "hero.chip2": "RAG agent @ GE HealthCare", "hero.chip3": "English C2 · LanguageCert",
       "hero.ctaCV": "⬇ Download my CV", "hero.ctaLetter": "⬇ Cover letter", "hero.ctaProjects": "View my projects", "hero.ctaContact": "Get in touch",
-      "stat.rank": "Top of class · L2 & L3", "stat.avg": "Overall average · BSc", "stat.english": "English · LanguageCert (Ofqual)", "stat.prod": "AI systems @ GE HealthCare",
-      "badge.production": "Production",
+      "stat.rank": "Top of class · L2 & L3", "stat.avg": "Overall average · BSc", "stat.english": "English · LanguageCert (Ofqual)", "stat.prod": "Validated agent · GE HealthCare",
+      "badge.production": "Production", "badge.validated": "Validated",
       "projects.kind.university": "University project", "projects.kind.personal": "Personal project",
       
       "nav.contact": "Contact", "nav.profil": "About", "nav.formation": "Education",
@@ -317,30 +330,30 @@ const translations = {
       "info.telephone": "☎ Phone", "info.location": "📍 Location", "info.email": "✉ Email", "info.linkedin": "🔗 LinkedIn", "info.portfolio": "🌐 Portfolio", "info.github": "🐙 GitHub", "info.huggingface": "🤖 Hugging Face",
       "info.alternance": "🎯 For recruiters", "info.alternanceLink": "Dedicated page: work-study / permanent / fixed-term",
 
-      "formation.heading": "Education & Certificates", "publications.heading": "Publications", "projects.heading": "Projects & Experience", "experience.heading": "Experience & Leadership", "competences.heading": "Skills", "langues.heading": "Languages", "contact.heading": "Contact",
+      "formation.heading": "Education & Certificates", "publications.heading": "Publications", "projects.heading": "Projects", "experience.heading": "Experience & Leadership", "competences.heading": "Skills", "langues.heading": "Languages", "contact.heading": "Contact",
 
       "profile.heading": "About Me", "profile.greeting": "Hi, I’m Zineb MEFTAH.",
-      "profile.text1": "Top of my class in both L2 and L3 at the University of Avignon (1st of 126, overall average 15.18/20), after an elite preparatory programme at ENSIA in Algiers. As an AI and MLOps engineer I build RAG agents, LLM pipelines and autonomous systems, and I take them all the way to production.",
-      "profile.text2": "At GE HealthCare I shipped a RAG agent that answers in seconds questions that used to take hours of document searching. I had coded it end to end; when token cost became the limiting factor, I re-architected it as a multi-agent system. That step — from a prototype that works to a system that holds — is what I want to keep doing. Currently in the Master 1 MLSD at Université Paris Cité, available on a permanent, fixed-term or work-study contract.",
+      "profile.text1": "Top of my class in both L2 and L3 at the University of Avignon (1st of 126, overall average 15.18/20), after the preparatory programme at ENSIA in Algiers, taught entirely in English. As an AI and MLOps engineer I build RAG agents, LLM pipelines and autonomous systems, and I take them all the way to production.",
+      "profile.text2": "At GE HealthCare I designed a RAG agent that answers in seconds questions that used to take hours of document searching. I had coded it end to end; when token cost became the limiting factor, I re-architected it as a multi-agent system, and the team validated it and approved it for production rollout. That step — from a prototype that works to a system that holds — is what I want to keep doing. Currently in the Master 1 MLSD at Université Paris Cité, available on a permanent, fixed-term or work-study contract.",
       "profile.refs": "Academic and professional references available on request.",
       "profile.highlight": "What sets me apart: genuine engineering rigour — code, backend, complex systems — put to work for AI, to deliver solutions that hold up once deployed.",
 
       // FORMATION
       "formation.paris.title": "Université Paris Cité, France",
-      "formation.paris.desc": "<strong>Master 1 MLSD</strong> — Machine Learning for Data Science, available as a work-study track. One of the most recognized AI programs.",
+      "formation.paris.desc": "<strong>Master MLSD (M1 + M2)</strong>, Machine Learning for Data Science. 24-month work-study contract: 3 days at university and 2 at the company, then full time at the company from April. This semester: cloud (AWS), Docker and Kubernetes, Big Data with Spark, supervised learning, time series.",
       "formation.ensia.title": "ENSIA, Algeria",
-      "formation.ensia.desc": "<strong>Elite AI preparatory program</strong> — ultra-selective national school, taught entirely in English. 1st & 2nd years completed (120 ECTS, High Honors).",
+      "formation.ensia.desc": "<strong>Integrated AI preparatory programme</strong>, taught entirely in English. Selective national admission (2022 cut-off: 18.29/20). 1st & 2nd years completed (120 ECTS, High Honors).",
       "formation.avignon.title": "Avignon University (CERI), France",
       "formation.avignon.desc": "<strong>BSc Computer Science — AI track:</strong> Ranked 1st in L2 & L3 (1st of 126), overall average 15.18/20.",
-      "projects.stationf.title": "AI Outreach Agent · Production", "projects.stationf.short": "Fully autonomous AI system in production.", "projects.stationf.desc": "A fully autonomous AI pipeline running in production: LLM qualification of job posts, personalised email generation, SMTP sending, IMAP follow-up and reply classification. Seven LLM skills orchestrated on cron. Stack: Python, Claude API, Playwright, Google Cloud VM.",
-      "projects.gerag.title": "RAG Agent · GE HealthCare", "projects.gerag.short": "Natural-language document retrieval.", "projects.gerag.desc": "A production RAG agent at GE HealthCare: complex technical documentation queried in natural language, with sourced answers, cutting multi-hour searches down to seconds. Coded end to end, then re-architected as a multi-agent system on Copilot Studio.",
+      "projects.stationf.title": "AI Outreach Agent · Production", "projects.stationf.short": "Fully autonomous AI system in production.", "projects.stationf.desc": "A fully autonomous AI pipeline running in production: LLM qualification of job posts, personalised email generation, SMTP sending, IMAP follow-up and reply classification. Thirteen Claude Code skills orchestrated on cron. Stack: Python, Claude API, Playwright, Google Cloud VM.",
+      "projects.gerag.title": "RAG Agent · GE HealthCare", "projects.gerag.short": "Natural-language document retrieval.", "projects.gerag.desc": "A RAG agent built during my GE HealthCare internship, validated by the team and approved for production rollout: complex technical documentation queried in natural language, with sourced answers, cutting multi-hour searches down to seconds. Coded end to end, then re-architected as a multi-agent system on Copilot Studio.",
       "projects.content.title": "Autonomous Content Engine · Multi-Platform", "projects.content.short": "Fully automated content creation & publishing.", "projects.content.desc": "A closed-loop autonomous system that creates and publishes on YouTube, TikTok, Instagram and Facebook. Two strands: music and influence, with affiliate links. Workflows collect views and likes, then republish the best track weekly. Driven by a single email. Stack: n8n, AWS EC2.",
-      "experience.ge.title": "GE HealthCare — AI & MLOps Intern", "experience.ge.detail": "AI & MLOps Engineering internship — Paris (2026). Production RAG agent: pipeline first coded end to end (modular skills), then re-architected into a multi-agent system on Microsoft Copilot Studio (workflows and subagents) once the linear pipeline's token cost became the bottleneck — custom preprocessing kept upstream, better answer quality and processing time.",
-      "formation.bac.title": "Scientific Baccalaureate",
+      "experience.ge.title": "AI & MLOps Engineering Intern", "experience.ge.meta": "GE HealthCare · Buc, France · May – July 2026", "experience.ge.team": "Software Engineering team for cardiac interventional systems", "experience.ge.lead": "I designed a RAG agent for querying complex, regulated technical documentation in natural language. Every answer traces back to the exact section of the source document, turning searches that took hours into seconds.", "experience.ge.point1": "Pipeline coded end to end as modular skills: domain-aware preprocessing, tiered retrieval (BM25, reranker, LLM), query decomposition.", "experience.ge.point2": "Re-architected into a multi-agent system on Microsoft Copilot Studio once token cost became the limiting factor. My preprocessing stayed upstream, and both answer quality and processing time improved.", "experience.ge.outcome": "Validated by the team and approved for production rollout.",
+      "formation.bac.title": "Baccalaureate, Experimental Sciences",
       "formation.bac.desc": "<strong>Honours:</strong> Très bien (with high honours) — Average 17.82/20",
       "formation.bac.cert": "View BAC certificate",
       "formation.bac.transcript": "View grade transcripts",
-      "dates.paris": "Since September 2026 · in progress",
+      "dates.paris": "2026 – 2028 · in progress",
       "formation.paris.cert": "Enrolment certificate 2026/2027", "formation.avignon.cert": "Degree certificate", "experience.ge.cert": "Internship certificate",
       "dates.ensia": "2022 - June 2024",
       "dates.avignon": "Sept 2024 — June 2026 · completed",
@@ -364,7 +377,7 @@ const translations = {
       "competences.writing": "Scientific Writing", "competences.writingDesc": "Technical blog publishing, structured documentation.",
       "competences.teamwork": "Leadership & Teamwork", "competences.teamworkDesc": "GDSC experience, mentoring, agile project management.",
       "competences.problemSolving": "Problem Solving", "competences.problemSolvingDesc": "Algorithmic thinking, performance optimization.",
-      "competences.continuousLearning": "Continuous Learning", "competences.continuousLearningDesc": "Active tech watch (Papers with Code, arXiv).",
+      "competences.continuousLearning": "Continuous Learning", "competences.continuousLearningDesc": "Active tech watch (arXiv, Hugging Face Papers).",
       "competences.project1": "Synthetic Data Generation", "competences.project2": "Clustering & Segmentation (K-Means)", "competences.project3": "Graph Algorithms (A*, Dijkstra)", "competences.project4": "Fine-tuning",
 
       // LANGUAGES
@@ -393,6 +406,7 @@ const translations = {
 
       // PROJECTS (UPDATED SECTION)
       "projects.hover": "Hover or click for details", "projects.link.modelRepo": "Model Repo", "projects.link.demoSpace": "Demo Space", "projects.link.viewCode": "View Code", "projects.link.githubRepo": "GitHub Repo", "projects.link.liveDemo": "Live Demo",
+      "projects.specdec.title": "Speculative Decoding Lab · in progress", "projects.specdec.short": "Speeding up LLM inference, from the algorithm to the measurement.", "projects.specdec.desc": "Speculative decoding implemented by hand: a small model (Qwen3-0.6B) proposes tokens, the target model (Qwen3-1.7B) checks them in a single pass, with a KV cache cropped on every rejection. The output is identical token for token to the reference generation, checked by 37 tests, and measured with a reproducible benchmark. On my Mac it is still slower than plain generation, and working out why is part of the project. Next step: training Medusa heads. Stack: Python, PyTorch, Transformers.", "projects.tokenwise.title": "TokenWise · Distributed LLM Gateway", "projects.tokenwise.short": "A semantic cache in front of an LLM, on Kubernetes.", "projects.tokenwise.desc": "M1 pair project (distributed programming), in progress. A gateway in front of an LLM recognises a question already asked in other words and returns the validated answer without calling the model. My part: the gateway (per-team API keys, quotas and token billing), the semantic cache (embeddings, nearest-neighbour search with pgvector) and the Kubernetes deployment. Stack: Python, FastAPI, PostgreSQL, pgvector, Docker, Kubernetes, llama.cpp.",
       "projects.p9.title": "LeRobot PushT Trainer", "projects.p9.short": "Robotic Policy Training.", "projects.p9.desc": "A full MLOps pipeline for training robotic manipulation policies (PushT) from Diffusion models. Hugging Face integration, CUDA acceleration and Gradio visualisation. Both the model repository and the demo space are public.",
       "projects.cancer.title": "Lung Cancer Detection", "projects.cancer.short": "Medical Diagnosis via Deep Learning.", "projects.cancer.desc": "Classification of four lung carcinoma types from CT-scan imagery. A convolutional neural network and a multi-layer perceptron are implemented and compared, to study how each handles medical image features. Stack: Python, PyTorch, Torchvision, scikit-learn.",
       "projects.p10.title": "Robot Vision Simulator", "projects.p10.short": "Interactive Vision Simulator.", "projects.p10.desc": "A web robotics simulator combining three parts: real-time object detection with COCO-SSD, path planning through the A* algorithm, and natural-language command processing. Objects are added from a palette or an uploaded image. A live demo is available.",
@@ -423,10 +437,10 @@ const translations = {
       "header.title": "زينب مفتاح",
       "header.subtitle": "أُصمّم أنظمة ذكاء اصطناعي مستقلة، منشورة في الإنتاج.",
       "header.tagline": "كفاءة مزدوجة: هندسة برمجيات + ذكاء اصطناعي · MLOps · تعلّم عميق",
-      "hero.chip0": "ملف مزدوج: هندسة + ذكاء اصطناعي", "hero.chip1": "الأولى على الدفعة · 1/126", "hero.chip2": "ذكاء اصطناعي في الإنتاج @ GE HealthCare", "hero.chip3": "إنجليزية C2 · LanguageCert",
+      "hero.chip0": "ملف مزدوج: هندسة + ذكاء اصطناعي", "hero.chip1": "الأولى على الدفعة · 1/126", "hero.chip2": "وكيل RAG @ GE HealthCare", "hero.chip3": "إنجليزية C2 · LanguageCert",
       "hero.ctaCV": "⬇ تحميل سيرتي الذاتية", "hero.ctaLetter": "⬇ رسالة الدافع", "hero.ctaProjects": "مشاريعي", "hero.ctaContact": "تواصل معي",
-      "stat.rank": "الأولى على الدفعة · L2 و L3", "stat.avg": "المعدّل العام", "stat.english": "الإنجليزية · LanguageCert (Ofqual)", "stat.prod": "أنظمة ذكاء اصطناعي @ GE HealthCare",
-      "badge.production": "الإنتاج",
+      "stat.rank": "الأولى على الدفعة · L2 و L3", "stat.avg": "المعدّل العام", "stat.english": "الإنجليزية · LanguageCert (Ofqual)", "stat.prod": "وكيل معتمد · GE HealthCare",
+      "badge.production": "الإنتاج", "badge.validated": "معتمد",
       "projects.kind.university": "مشروع جامعي", "projects.kind.personal": "مشروع شخصي",
       "nav.contact": "اتصل", "nav.profil": "نبذة", "nav.formation": "التعليم",
       "nav.publications": "المنشورات", "nav.projects": "المشاريع", "nav.competences": "المهارات",
@@ -435,26 +449,26 @@ const translations = {
       "info.telephone": "☎ الهاتف", "info.location": "📍 الموقع", "info.email": "✉ البريد", "info.linkedin": "🔗 لينكد إن", "info.portfolio": "🌐 المعرض", "info.github": "🐙 جيتهاب", "info.huggingface": "🤖 هاجينغ فايس",
       "info.alternance": "🎯 للمشغّلين", "info.alternanceLink": "صفحة مخصّصة: بالتناوب / عقد دائم / عقد محدّد",
 
-      "formation.heading": "التعليم والشهادات", "publications.heading": "المنشورات", "projects.heading": "المشاريع والخبرة", "experience.heading": "الخبرة والقيادة", "competences.heading": "المهارات", "langues.heading": "اللغات", "contact.heading": "اتصل",
+      "formation.heading": "التعليم والشهادات", "publications.heading": "المنشورات", "projects.heading": "المشاريع", "experience.heading": "الخبرة والقيادة", "competences.heading": "المهارات", "langues.heading": "اللغات", "contact.heading": "اتصل",
 
       "profile.heading": "نبذة عني", "profile.greeting": "مرحبًا، أنا زينب مفتاح.",
-      "profile.text1": "الأولى على دفعتها في السنتين الثانية والثالثة بجامعة أفينيون (1 من 126، بمعدّل عام 15.18 من 20)، بعد طور تحضيري نخبوي بمدرسة ENSIA في الجزائر. مهندسة ذكاء اصطناعي وMLOps، أُصمّم وكلاء RAG وخطوط معالجة LLM وأنظمة مستقلة، وأرافقها حتى الإنتاج.",
-      "profile.text2": "لدى GE HealthCare أنجزت وكيل RAG يجيب في ثوانٍ عن أسئلة كانت تتطلّب ساعات من البحث في الوثائق. كتبته أولًا من البداية إلى النهاية، ولمّا صارت كلفة الرموز هي العامل المُقيِّد أعدت هندسته كنظام متعدّد الوكلاء. هذا الانتقال من نموذج يعمل إلى نظام يصمد هو ما أريد الاستمرار فيه. حاليًا في ماجستير M1 MLSD بجامعة باريس سيتي، ومتاحة بعقد دائم أو محدّد المدة أو بالتناوب.",
+      "profile.text1": "الأولى على دفعتها في السنتين الثانية والثالثة بجامعة أفينيون (1 من 126، بمعدّل عام 15.18 من 20)، بعد الطور التحضيري بمدرسة ENSIA في الجزائر، المدرَّس كليًا بالإنجليزية. مهندسة ذكاء اصطناعي وMLOps، أُصمّم وكلاء RAG وخطوط معالجة LLM وأنظمة مستقلة، وأرافقها حتى الإنتاج.",
+      "profile.text2": "لدى GE HealthCare صمّمتُ وكيل RAG يجيب في ثوانٍ عن أسئلة كانت تتطلّب ساعات من البحث في الوثائق. كتبته أولًا من البداية إلى النهاية، ولمّا صارت كلفة الرموز هي العامل المُقيِّد أعدت هندسته كنظام متعدّد الوكلاء، فاعتمده الفريق ووافق عليه للانتقال إلى الإنتاج. هذا الانتقال من نموذج يعمل إلى نظام يصمد هو ما أريد الاستمرار فيه. حاليًا في ماجستير M1 MLSD بجامعة باريس سيتي، ومتاحة بعقد دائم أو محدّد المدة أو بالتناوب.",
       "profile.refs": "مراجع أكاديمية ومهنية متاحة عند الطلب.",
       "profile.highlight": "ما يميّزني: صرامة هندسية حقيقية — البرمجة، الواجهة الخلفية، الأنظمة المعقّدة — موضوعة في خدمة الذكاء الاصطناعي، لتقديم حلول تصمد بعد النشر.",
 
       // FORMATION
       "formation.paris.title": "جامعة باريس سيتي، فرنسا",
-      "formation.paris.desc": "<strong>ماجستير M1 MLSD</strong> — تعلّم الآلة لعلوم البيانات، يمكن متابعته بالتناوب. من أبرز برامج الذكاء الاصطناعي.",
+      "formation.paris.desc": "<strong>ماجستير MLSD (M1 + M2)</strong>، تعلّم الآلة لعلوم البيانات. تناوب على مدى 24 شهرًا: 3 أيام في الجامعة و2 في الشركة، ثم دوام كامل في الشركة ابتداءً من أبريل. هذا الفصل: الحوسبة السحابية (AWS)، وDocker وKubernetes، والبيانات الضخمة مع Spark، والتعلّم الموجَّه، والسلاسل الزمنية.",
       "formation.ensia.title": "ENSIA، الجزائر",
-      "formation.ensia.desc": "<strong>الطور التحضيري النخبوي في الذكاء الاصطناعي</strong> — مدرسة وطنية انتقائية للغاية، دراسة كاملة بالإنجليزية. أُنجزت السنتان الأولى والثانية (120 ECTS، تقدير مشرّف جدًا).",
+      "formation.ensia.desc": "<strong>طور تحضيري مدمج في الذكاء الاصطناعي</strong>، دراسة كاملة بالإنجليزية. قبول وطني انتقائي (عتبة القبول 2022: 18.29 من 20). أُنجزت السنتان الأولى والثانية (120 ECTS، تقدير مشرّف جدًا).",
       "formation.avignon.title": "جامعة أفينيون (CERI)، فرنسا",
       "formation.avignon.desc": "<strong>إجازة في الإعلام الآلي — تخصص الذكاء الاصطناعي:</strong> الأولى على الدفعة في السنتين الثانية والثالثة (1 من 126)، بمعدّل عام 15.18 من 20.",
-      "formation.bac.title": "بكالوريا علمية",
+      "formation.bac.title": "بكالوريا شعبة العلوم التجريبية",
       "formation.bac.desc": "<strong>التقدير:</strong> جيد جدًا — معدل 17.82 من 20",
       "formation.bac.cert": "عرض شهادة البكالوريا",
       "formation.bac.transcript": "عرض كشف النقاط",
-      "dates.paris": "منذ سبتمبر 2026 · جارٍ",
+      "dates.paris": "2026 – 2028 · جارٍ",
       "formation.paris.cert": "شهادة تسجيل 2026/2027", "formation.avignon.cert": "شهادة الحصول على الدبلوم", "experience.ge.cert": "شهادة تربّص",
       "dates.ensia": "2022 - يونيو 2024",
       "dates.avignon": "سبتمبر 2024 — يونيو 2026 · مُنجزة",
@@ -478,7 +492,7 @@ const translations = {
       "competences.writing": "الكتابة العلمية", "competences.writingDesc": "نشر مقالات تقنية (Hugging Face)، وتوثيق منظّم.",
       "competences.teamwork": "القيادة والعمل الجماعي", "competences.teamworkDesc": "خبرة GDSC، الإرشاد، وإدارة مشاريع رشيقة.",
       "competences.problemSolving": "حل المشكلات", "competences.problemSolvingDesc": "تفكير خوارزمي وتحسين الأداء.",
-      "competences.continuousLearning": "التعلم المستمر", "competences.continuousLearningDesc": "متابعة تقنية نشطة (Papers with Code، arXiv).",
+      "competences.continuousLearning": "التعلم المستمر", "competences.continuousLearningDesc": "متابعة تقنية نشطة (arXiv، Hugging Face Papers).",
       "competences.project1": "توليد البيانات الاصطناعية", "competences.project2": "التجميع والتجزئة (K-Means)", "competences.project3": "خوارزميات الرسوم البيانية (A*, Dijkstra)", "competences.project4": "الضبط الدقيق (Fine-tuning)",
 
       // LANGUAGES
@@ -499,7 +513,7 @@ const translations = {
       "certs.cta": "عرض الشهادة",
 
       // EXPERIENCE
-      "experience.ge.title": "GE HealthCare — متدربة في الذكاء الاصطناعي وMLOps", "experience.ge.detail": "تدريب في هندسة الذكاء الاصطناعي وMLOps — باريس (2026). وكيل RAG في الإنتاج: خط معالجة كامل مكتوب برمجيًا أولًا (skills معيارية)، ثم أُعيدت هندسته كنظام متعدد الوكلاء على Microsoft Copilot Studio (workflows ووكلاء فرعيون) بعدما أصبحت تكلفة الـ tokens في الخط الخطّي هي العائق — مع الإبقاء على طبقة المعالجة المسبقة المكتوبة يدويًا، وتحسّن الجودة وزمن المعالجة.",
+      "experience.ge.title": "متدربة في هندسة الذكاء الاصطناعي وMLOps", "experience.ge.meta": "GE HealthCare · بوك (78)، فرنسا · مايو – يوليو 2026", "experience.ge.team": "فريق هندسة البرمجيات لأنظمة أمراض القلب التداخلية", "experience.ge.lead": "صمّمتُ وكيل RAG للاستعلام باللغة الطبيعية في وثائق تقنية معقدة وخاضعة للتنظيم. كل إجابة تعود إلى القسم المحدد في المستند المصدر، فصارت عمليات بحث كانت تستغرق ساعات تتم في ثوانٍ.", "experience.ge.point1": "خط معالجة مكتوب برمجيًا من البداية إلى النهاية في شكل skills معيارية: معالجة مسبقة مكيّفة مع المجال، واسترجاع متدرّج (BM25 وreranker وLLM)، وتفكيك الاستعلامات.", "experience.ge.point2": "أُعيدت هندسته كنظام متعدد الوكلاء على Microsoft Copilot Studio بعدما أصبحت تكلفة الـ tokens هي العائق. بقيت طبقة المعالجة المسبقة التي كتبتها في المقدمة، وتحسّنت الجودة وزمن المعالجة.", "experience.ge.outcome": "اعتمده الفريق ووافق عليه المسؤولون للانتقال إلى الإنتاج.",
       "experience.card1.title": "مسؤولة تقنية المعلومات", "experience.card1.detail": "نادي مطوري Google – ENSIA (2023–2024) — إدارة البنية التحتية، وتقديم ورش تقنية، ودعم الأعضاء في مشاريعهم.",
       "experience.card2.title": "مشاركة في AYLP", "experience.card2.detail": "المركز الدولي لشمال نيفادا (2021) — برنامج القيادة للشباب الجزائري",
       "experience.card3.title": "منظِّمة فعاليات", "experience.card3.detail": "تنظيم هاكاثونات وورش في الذكاء الاصطناعي وتطوير الويب: اللوجستيك، والإرشاد، والتأطير التقني.",
@@ -509,11 +523,12 @@ const translations = {
       // PROJECTS (UPDATED SECTION)
       "projects.stationf.title": "وكيل تواصل بالذكاء الاصطناعي · في الإنتاج",
       "projects.stationf.short": "نظام ذكاء اصطناعي مستقل منشور في الإنتاج.",
-      "projects.stationf.desc": "منظومة ذكاء اصطناعي مستقلة بالكامل في الإنتاج: تصفية العروض بنموذج لغوي، وصياغة رسائل مخصّصة، والإرسال عبر SMTP، والمتابعة عبر IMAP وتصنيف الردود. سبع مهارات LLM منسّقة عبر cron. التقنيات: Python وClaude API وPlaywright وGoogle Cloud VM.",
+      "projects.stationf.desc": "منظومة ذكاء اصطناعي مستقلة بالكامل في الإنتاج: تصفية العروض بنموذج لغوي، وصياغة رسائل مخصّصة، والإرسال عبر SMTP، والمتابعة عبر IMAP وتصنيف الردود. ثلاث عشرة مهارة Claude Code منسّقة عبر cron. التقنيات: Python وClaude API وPlaywright وGoogle Cloud VM.",
       "projects.gerag.title": "وكيل RAG · GE HealthCare",
       "projects.gerag.short": "بحث في الوثائق بلغة طبيعية.",
-      "projects.gerag.desc": "وكيل RAG في الإنتاج لدى GE HealthCare: استجواب وثائق تقنية معقّدة بلغة طبيعية مع إجابات موثّقة المصدر، يختصر بحثًا يستغرق ساعات إلى ثوانٍ. كُتب من البداية إلى النهاية ثم أُعيدت هندسته كنظام متعدّد الوكلاء على Copilot Studio.",
+      "projects.gerag.desc": "وكيل RAG صمّمته خلال تربّصي لدى GE HealthCare، اعتمده الفريق ووافق عليه للانتقال إلى الإنتاج: استجواب وثائق تقنية معقّدة بلغة طبيعية مع إجابات موثّقة المصدر، يختصر بحثًا يستغرق ساعات إلى ثوانٍ. كُتب من البداية إلى النهاية ثم أُعيدت هندسته كنظام متعدّد الوكلاء على Copilot Studio.",
       "projects.hover": "مرّر أو انقر لعرض التفاصيل", "projects.link.modelRepo": "مستودع النموذج", "projects.link.demoSpace": "مساحة العرض", "projects.link.viewCode": "عرض الكود", "projects.link.githubRepo": "مستودع GitHub", "projects.link.liveDemo": "عرض مباشر",
+      "projects.specdec.title": "مختبر فك الترميز التخميني · قيد الإنجاز", "projects.specdec.short": "تسريع استدلال نماذج اللغة الكبيرة، من الخوارزمية إلى القياس.", "projects.specdec.desc": "فك ترميز تخميني منفَّذ يدويًا: نموذج صغير (Qwen3-0.6B) يقترح رموزًا، والنموذج الهدف (Qwen3-1.7B) يتحقق منها في تمريرة واحدة، مع ذاكرة KV cache تُقتطع عند كل رفض. المخرجات مطابقة رمزًا برمز للتوليد المرجعي، ويتحقق منها 37 اختبارًا، وتُقاس بمعيار أداء قابل لإعادة الإنتاج. على حاسوبي لا يزال أبطأ من التوليد العادي، وفهم السبب جزء من العمل. الخطوة التالية: تدريب رؤوس Medusa. التقنيات: Python وPyTorch وTransformers.", "projects.tokenwise.title": "TokenWise · بوابة موزَّعة لنموذج لغوي", "projects.tokenwise.short": "ذاكرة تخزين دلالية أمام نموذج لغوي، على Kubernetes.", "projects.tokenwise.desc": "مشروع ثنائي في الماستر الأول (البرمجة الموزَّعة)، قيد الإنجاز. بوابة أمام نموذج لغوي تتعرّف على سؤال طُرح من قبل بصياغة أخرى وتعيد الإجابة المعتمدة دون استدعاء النموذج. دوري: البوابة (مفاتيح API لكل فريق، الحصص والفوترة بالرموز)، والتخزين الدلالي (التضمينات والبحث عن أقرب الجيران عبر pgvector)، والنشر على Kubernetes. التقنيات: Python وFastAPI وPostgreSQL وpgvector وDocker وKubernetes وllama.cpp.",
       "projects.p9.title": "مدرب LeRobot PushT", "projects.p9.short": "تدريب السياسات.", "projects.p9.desc": "منظومة MLOps كاملة لتدريب سياسات المناولة الروبوتية (PushT) انطلاقًا من نماذج الانتشار. تكامل مع Hugging Face وتسريع CUDA وعرض عبر Gradio. مستودع النموذج ومساحة العرض متاحان للعموم.",
       "projects.cancer.title": "كشف سرطان الرئة", "projects.cancer.short": "تشخيص الأورام (CT).", "projects.cancer.desc": "تصنيف أربعة أنواع من سرطانات الرئة انطلاقًا من صور الأشعة المقطعية. تُنفَّذ شبكة عصبية التفافية ومدرك متعدّد الطبقات ثم تُقارَنان لدراسة تعامل كلٍّ منهما مع سمات الصور الطبية. التقنيات: Python وPyTorch وTorchvision.",
 
